@@ -1,0 +1,733 @@
+{
+  "info": {
+    "name": "SmartConnect - Entrega 2 JWT y 4 CRUD Maestros (Clase 3)",
+    "description": "Colección reproducible para probar Login JWT, Refresh, 401/403, los 4 CRUD maestros completos (Personas, Terrenos, Viviendas, Puntos de acceso) y la operación de negocio de asignación a vivienda.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "persona_id", "value": "6" },
+    { "key": "terreno_id", "value": "3" },
+    { "key": "vivienda_id", "value": "5" },
+    { "key": "punto_acceso_id", "value": "5" }
+  ],
+  "item": [
+    {
+      "name": "00 - Autenticación JWT y 401",
+      "item": [
+        {
+          "name": "GET Sin token (401 esperado)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/viviendas/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "viviendas", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Login JWT (camila_admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"camila_admin\",\n  \"password\": \"SmartConnect2026!\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/token/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "token", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Login JWT (diego_prop)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"diego_prop\",\n  \"password\": \"SmartConnect2026!\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/token/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "token", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Login JWT (superadmin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"superadmin\",\n  \"password\": \"SmartConnect2026!\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/token/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "token", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Renovar token (refresh)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/token/refresh/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "token", "refresh", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Maestro Personas",
+      "item": [
+        {
+          "name": "GET Listar personas",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/personas/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "personas", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Crear persona",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rut\": \"21.345.678-9\",\n  \"nombre_completo\": \"Matías Fuentes\",\n  \"correo\": \"matias.fuentes@smartconnect.cl\",\n  \"telefono\": \"+56966667777\",\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/personas/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "personas", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Detalle persona",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/personas/{{persona_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "personas", "{{persona_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar persona completa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rut\": \"21.345.678-9\",\n  \"nombre_completo\": \"Matías Fuentes Pino\",\n  \"correo\": \"matias.fuentes@smartconnect.cl\",\n  \"telefono\": \"+56988889999\",\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/personas/{{persona_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "personas", "{{persona_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "PATCH Actualizar teléfono persona",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"+56900001111\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/personas/{{persona_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "personas", "{{persona_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar persona (como superadmin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/personas/{{persona_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "personas", "{{persona_id}}", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Maestro Terrenos",
+      "item": [
+        {
+          "name": "GET Listar terrenos",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/terrenos/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "terrenos", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Crear terreno (como superadmin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"TER-003\",\n  \"nombre\": \"Parcelas El Mirador\",\n  \"direccion\": \"Camino El Alba 890\",\n  \"administrador\": 1,\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/terrenos/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "terrenos", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Detalle terreno",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/terrenos/{{terreno_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "terrenos", "{{terreno_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar terreno completo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"TER-003\",\n  \"nombre\": \"Parcelas El Mirador Sur\",\n  \"direccion\": \"Camino El Alba 920\",\n  \"administrador\": 1,\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/terrenos/{{terreno_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "terrenos", "{{terreno_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "PATCH Actualizar dirección terreno",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"direccion\": \"Camino El Alba 950, Sector Norte\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/terrenos/{{terreno_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "terrenos", "{{terreno_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar terreno",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/terrenos/{{terreno_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "terrenos", "{{terreno_id}}", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Maestro Viviendas",
+      "item": [
+        {
+          "name": "GET Listar viviendas",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/viviendas/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "viviendas", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Filtrar viviendas por terreno",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/viviendas/?terreno=1",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "viviendas", ""],
+              "query": [
+                { "key": "terreno", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Crear vivienda (camila_admin en TER-001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"terreno\": 1,\n  \"codigo_unidad\": \"Casa 20\",\n  \"tipo\": \"casa\",\n  \"direccion_interna\": \"Pasaje Interior C, Casa 20\",\n  \"activa\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/viviendas/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "viviendas", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Detalle vivienda",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/viviendas/{{vivienda_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "viviendas", "{{vivienda_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar vivienda completa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"terreno\": 1,\n  \"codigo_unidad\": \"Casa 20-A\",\n  \"tipo\": \"casa\",\n  \"direccion_interna\": \"Pasaje Interior C, Lote 20-A\",\n  \"activa\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/viviendas/{{vivienda_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "viviendas", "{{vivienda_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "PATCH Actualizar dirección interna vivienda",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"direccion_interna\": \"Pasaje C, Casa 20 Renovada\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/viviendas/{{vivienda_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "viviendas", "{{vivienda_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar vivienda",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/viviendas/{{vivienda_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "viviendas", "{{vivienda_id}}", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Maestro Puntos de Acceso",
+      "item": [
+        {
+          "name": "GET Listar puntos de acceso",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/puntos-acceso/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "puntos-acceso", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Crear punto de acceso (camila_admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"terreno\": 1,\n  \"vivienda\": 2,\n  \"codigo\": \"PA-TER1-C14\",\n  \"nombre\": \"Puerta Principal Casa 14\",\n  \"tipo\": \"puerta\",\n  \"es_compartido\": false,\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/puntos-acceso/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "puntos-acceso", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Detalle punto de acceso",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/puntos-acceso/{{punto_acceso_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "puntos-acceso", "{{punto_acceso_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "PUT Actualizar punto de acceso completo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"terreno\": 1,\n  \"vivienda\": 2,\n  \"codigo\": \"PA-TER1-C14\",\n  \"nombre\": \"Puerta Trasera Casa 14\",\n  \"tipo\": \"puerta\",\n  \"es_compartido\": false,\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/puntos-acceso/{{punto_acceso_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "puntos-acceso", "{{punto_acceso_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "PATCH Actualizar nombre punto de acceso",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Puerta Casa 14 Actualizada\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/puntos-acceso/{{punto_acceso_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "puntos-acceso", "{{punto_acceso_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "DELETE Eliminar punto de acceso",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/puntos-acceso/{{punto_acceso_id}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "puntos-acceso", "{{punto_acceso_id}}", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Operación del Negocio (Asignar Persona a Vivienda)",
+      "item": [
+        {
+          "name": "GET Listar participaciones (verificar estado BD)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/participaciones/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "participaciones", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Caso válido (diego_prop asigna a Casa 12 -> 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"persona\": 1,\n  \"vivienda\": 1,\n  \"rol\": \"conviviente\",\n  \"fecha_inicio\": \"2026-03-15\",\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/participaciones/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "participaciones", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Verificar persistencia en Casa 12",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/viviendas/1/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "viviendas", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Caso duplicado (diego_prop repite Casa 12 -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"persona\": 1,\n  \"vivienda\": 1,\n  \"rol\": \"arrendatario\",\n  \"fecha_inicio\": \"2026-03-16\",\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/participaciones/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "participaciones", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Sin autoridad (diego_prop intenta en Depto 402 -> 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"persona\": 4,\n  \"vivienda\": 3,\n  \"rol\": \"conviviente\",\n  \"fecha_inicio\": \"2026-03-16\",\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/participaciones/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "participaciones", ""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

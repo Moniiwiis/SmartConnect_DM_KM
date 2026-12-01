@@ -1,0 +1,286 @@
+[
+  {
+    "model": "people.person",
+    "pk": 1,
+    "fields": {
+      "user": null,
+      "rut": "18.234.567-8",
+      "nombre_completo": "Camila Rojas",
+      "correo": "camila.rojas@smartconnect.cl",
+      "telefono": "+56911112222",
+      "activo": true,
+      "creado_en": "2026-03-01T10:00:00-03:00"
+    }
+  },
+  {
+    "model": "people.person",
+    "pk": 2,
+    "fields": {
+      "user": null,
+      "rut": "17.654.321-K",
+      "nombre_completo": "Diego Morales",
+      "correo": "diego.morales@smartconnect.cl",
+      "telefono": "+56922223333",
+      "activo": true,
+      "creado_en": "2026-03-01T10:05:00-03:00"
+    }
+  },
+  {
+    "model": "people.person",
+    "pk": 3,
+    "fields": {
+      "user": null,
+      "rut": "19.876.543-1",
+      "nombre_completo": "Valentina Soto",
+      "correo": "valentina.soto@smartconnect.cl",
+      "telefono": "+56933334444",
+      "activo": true,
+      "creado_en": "2026-03-01T10:10:00-03:00"
+    }
+  },
+  {
+    "model": "people.person",
+    "pk": 4,
+    "fields": {
+      "user": null,
+      "rut": "20.111.222-3",
+      "nombre_completo": "Tomás Herrera",
+      "correo": "tomas.herrera@smartconnect.cl",
+      "telefono": "+56944445555",
+      "activo": true,
+      "creado_en": "2026-03-01T10:15:00-03:00"
+    }
+  },
+  {
+    "model": "people.person",
+    "pk": 5,
+    "fields": {
+      "user": null,
+      "rut": "16.999.888-5",
+      "nombre_completo": "Sofía Vega",
+      "correo": "sofia.vega@smartconnect.cl",
+      "telefono": "+56955556666",
+      "activo": true,
+      "creado_en": "2026-03-01T10:20:00-03:00"
+    }
+  },
+  {
+    "model": "properties.terrain",
+    "pk": 1,
+    "fields": {
+      "codigo": "TER-001",
+      "nombre": "Condominio Los Robles",
+      "direccion": "Av. Los Robles 1250, Santiago",
+      "administrador": 1,
+      "activo": true,
+      "creado_en": "2026-03-01T11:00:00-03:00"
+    }
+  },
+  {
+    "model": "properties.terrain",
+    "pk": 2,
+    "fields": {
+      "codigo": "TER-002",
+      "nombre": "Edificio Parque Norte",
+      "direccion": "Av. Pedro Fontova 4520, Huechuraba",
+      "administrador": 1,
+      "activo": true,
+      "creado_en": "2026-03-01T11:05:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwelling",
+    "pk": 1,
+    "fields": {
+      "terreno": 1,
+      "codigo_unidad": "Casa 12",
+      "tipo": "casa",
+      "direccion_interna": "Pasaje Interior B, Casa 12",
+      "activa": true,
+      "creado_en": "2026-03-01T11:10:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwelling",
+    "pk": 2,
+    "fields": {
+      "terreno": 1,
+      "codigo_unidad": "Casa 14",
+      "tipo": "casa",
+      "direccion_interna": "Pasaje Interior B, Casa 14",
+      "activa": true,
+      "creado_en": "2026-03-01T11:15:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwelling",
+    "pk": 3,
+    "fields": {
+      "terreno": 2,
+      "codigo_unidad": "Depto 402",
+      "tipo": "departamento",
+      "direccion_interna": "Torre A, Piso 4",
+      "activa": true,
+      "creado_en": "2026-03-01T11:20:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwelling",
+    "pk": 4,
+    "fields": {
+      "terreno": 2,
+      "codigo_unidad": "Depto 101",
+      "tipo": "departamento",
+      "direccion_interna": "Torre A, Piso 1",
+      "activa": true,
+      "creado_en": "2026-03-01T11:25:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwellingmembership",
+    "pk": 1,
+    "fields": {
+      "persona": 2,
+      "vivienda": 1,
+      "rol": "propietario_administrador",
+      "incorporado_por": null,
+      "fecha_inicio": "2025-03-01",
+      "activo": true,
+      "creado_en": "2026-03-01T12:00:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwellingmembership",
+    "pk": 2,
+    "fields": {
+      "persona": 5,
+      "vivienda": 1,
+      "rol": "propietario",
+      "incorporado_por": 2,
+      "fecha_inicio": "2025-03-01",
+      "activo": true,
+      "creado_en": "2026-03-01T12:05:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwellingmembership",
+    "pk": 3,
+    "fields": {
+      "persona": 3,
+      "vivienda": 1,
+      "rol": "arrendatario",
+      "incorporado_por": 2,
+      "fecha_inicio": "2026-01-15",
+      "activo": true,
+      "creado_en": "2026-03-01T12:10:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwellingmembership",
+    "pk": 4,
+    "fields": {
+      "persona": 4,
+      "vivienda": 1,
+      "rol": "conviviente",
+      "incorporado_por": 2,
+      "fecha_inicio": "2026-01-15",
+      "activo": true,
+      "creado_en": "2026-03-01T12:15:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwellingmembership",
+    "pk": 5,
+    "fields": {
+      "persona": 3,
+      "vivienda": 3,
+      "rol": "propietario_administrador",
+      "incorporado_por": null,
+      "fecha_inicio": "2024-11-10",
+      "activo": true,
+      "creado_en": "2026-03-01T12:20:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwellingmembership",
+    "pk": 6,
+    "fields": {
+      "persona": 2,
+      "vivienda": 3,
+      "rol": "arrendatario",
+      "incorporado_por": 3,
+      "fecha_inicio": "2026-02-01",
+      "activo": true,
+      "creado_en": "2026-03-01T12:25:00-03:00"
+    }
+  },
+  {
+    "model": "properties.dwellingmembership",
+    "pk": 7,
+    "fields": {
+      "persona": 1,
+      "vivienda": 4,
+      "rol": "propietario_administrador",
+      "incorporado_por": null,
+      "fecha_inicio": "2025-06-20",
+      "activo": true,
+      "creado_en": "2026-03-01T12:30:00-03:00"
+    }
+  },
+  {
+    "model": "access.accesspoint",
+    "pk": 1,
+    "fields": {
+      "terreno": 1,
+      "vivienda": null,
+      "codigo": "PA-TER1-PORTON",
+      "nombre": "Portón Principal Los Robles",
+      "tipo": "porton",
+      "es_compartido": true,
+      "activo": true,
+      "creado_en": "2026-03-01T13:00:00-03:00"
+    }
+  },
+  {
+    "model": "access.accesspoint",
+    "pk": 2,
+    "fields": {
+      "terreno": 1,
+      "vivienda": 1,
+      "codigo": "PA-TER1-C12",
+      "nombre": "Puerta Principal Casa 12",
+      "tipo": "puerta",
+      "es_compartido": false,
+      "activo": true,
+      "creado_en": "2026-03-01T13:05:00-03:00"
+    }
+  },
+  {
+    "model": "access.accesspoint",
+    "pk": 3,
+    "fields": {
+      "terreno": 2,
+      "vivienda": null,
+      "codigo": "PA-TER2-BARRERA",
+      "nombre": "Barrera Estacionamiento Parque Norte",
+      "tipo": "barrera",
+      "es_compartido": true,
+      "activo": true,
+      "creado_en": "2026-03-01T13:10:00-03:00"
+    }
+  },
+  {
+    "model": "access.accesspoint",
+    "pk": 4,
+    "fields": {
+      "terreno": 2,
+      "vivienda": 3,
+      "codigo": "PA-TER2-D402",
+      "nombre": "Puerta Depto 402",
+      "tipo": "puerta",
+      "es_compartido": false,
+      "activo": true,
+      "creado_en": "2026-03-01T13:15:00-03:00"
+    }
+  }
+]

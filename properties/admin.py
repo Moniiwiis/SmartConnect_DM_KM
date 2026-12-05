@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Dwelling, DwellingMembership, Terrain
+from .models import Dwelling, DwellingMembership, Terrain, TerrainWorker
 
 
 @admin.register(Terrain)
@@ -22,3 +22,10 @@ class DwellingMembershipAdmin(admin.ModelAdmin):
     list_display = ("id", "persona", "vivienda", "rol", "incorporado_por", "activo")
     search_fields = ("persona__nombre_completo", "vivienda__codigo_unidad")
     list_filter = ("rol", "activo")
+
+
+@admin.register(TerrainWorker)
+class TerrainWorkerAdmin(admin.ModelAdmin):
+    list_display = ("id", "persona", "terreno", "cargo", "fecha_inicio", "activo")
+    search_fields = ("persona__nombre_completo", "terreno__nombre", "cargo")
+    list_filter = ("activo", "terreno")

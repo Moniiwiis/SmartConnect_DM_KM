@@ -33,6 +33,14 @@ class PersonSerializer(serializers.ModelSerializer):
             "viviendas_asociadas",
         )
 
+    def validate_nombre_completo(self, value: str) -> str:
+        limpio = value.strip()
+        if len(limpio) < 3:
+            raise serializers.ValidationError(
+                "El nombre completo debe tener al menos 3 caracteres."
+            )
+        return limpio
+
     def get_viviendas_asociadas(self, obj: Person) -> list[dict]:
         return [
             {

@@ -103,3 +103,31 @@ class DwellingMembershipPermission(BasePermission):
                 or es_prop_admin
             )
         return es_prop_admin
+
+
+class TerrainWorkerPermission(BasePermission):
+    """Solo el administrador del terreno (o staff) gestiona trabajadores; el trabajador consulta lo suyo."""
+
+    message = "No tienes permiso para acceder o modificar este trabajador de terreno."
+
+    def has_permission(self, request, view):
+        if request.method == "POST" and not request.user.is_staff:
+            persona = get_persona(request.user)
+            if persona is None:
+                return False
+            terreno_id = request.data.get("terreno")
+            if terreno_id is not None:
+                terreno = Terrain.objects.filter(id=terreno_id).first()
+                if terreno is not None and terreno.administrador_id != persona.id:
+                    return False
+        return True
+
+    def has_object_permission(self, request, view, obj):
+        if request.user.is_staff:
+            return True
+        persona = get_persona(request.user)
+        if persona is None:
+            return False
+        if request.method in SAFE_METHODS:
+            return obj.persona_id == persona.id or obj.terreno.administrador_id == persona.id
+        return obj.terreno.administrador_id == persona.id

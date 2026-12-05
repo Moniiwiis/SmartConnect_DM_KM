@@ -1,0 +1,405 @@
+{
+  "info": {
+    "name": "SmartConnect - Evaluación Sumativa IV (Cierre y AWS)",
+    "description": "Colección reproducible para probar /api/info/, 404 JSON, 4 maestros con paginación/ordenamiento, UID, Móvil, QR configurable, revocación y concurrencia (sin secretos ni códigos reales).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_host", "value": "http://127.0.0.1:8000" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "demo_password", "value": "" },
+    { "key": "reader_code", "value": "READER-TER1-PORTON" },
+    { "key": "reader_token", "value": "" },
+    { "key": "invitacion_id", "value": "" },
+    { "key": "codigo_qr", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "00 - Info Público, 404 JSON y JWT",
+      "item": [
+        {
+          "name": "GET Info público del proyecto (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_host}}/api/info/"
+          }
+        },
+        {
+          "name": "GET Ruta inexistente (404 JSON esperado)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_host}}/api/ruta-inexistente/"
+          }
+        },
+        {
+          "name": "POST Login diego_prop (propietario admin Casa 12)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"diego_prop\",\n  \"password\": \"{{demo_password}}\"\n}"
+            },
+            "url": "{{base_host}}/api/token/"
+          }
+        },
+        {
+          "name": "POST Login camila_admin (administradora terrenos)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"camila_admin\",\n  \"password\": \"{{demo_password}}\"\n}"
+            },
+            "url": "{{base_host}}/api/token/"
+          }
+        },
+        {
+          "name": "POST Login trabajador_demo (sin vivienda)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"trabajador_demo\",\n  \"password\": \"{{demo_password}}\"\n}"
+            },
+            "url": "{{base_host}}/api/token/"
+          }
+        },
+        {
+          "name": "POST Login valentina_arr (arrendataria Casa 12)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"valentina_arr\",\n  \"password\": \"{{demo_password}}\"\n}"
+            },
+            "url": "{{base_host}}/api/token/"
+          }
+        },
+        {
+          "name": "POST Renovar token JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": "{{base_host}}/api/token/refresh/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Seis Pruebas Obligatorias (UID, Móvil, QR)",
+      "item": [
+        {
+          "name": "01 UID Sin credenciales de lector (401 esperado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"UID-DIEGO-001\"\n}"
+            },
+            "url": "{{base_host}}/api/accesos/uid/"
+          }
+        },
+        {
+          "name": "02 UID Permitido - Residente o Trabajador (201 permitido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Reader-Code", "value": "{{reader_code}}" },
+              { "key": "X-Reader-Token", "value": "{{reader_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"UID-TRAB-001\"\n}"
+            },
+            "url": "{{base_host}}/api/accesos/uid/"
+          }
+        },
+        {
+          "name": "03 UID Denegado - Credencial bloqueada (201 denegado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Reader-Code", "value": "{{reader_code}}" },
+              { "key": "X-Reader-Token", "value": "{{reader_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"UID-BLOQ-001\"\n}"
+            },
+            "url": "{{base_host}}/api/accesos/uid/"
+          }
+        },
+        {
+          "name": "04 UID Denegado - Código desconocido sin persona (201 denegado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Reader-Code", "value": "{{reader_code}}" },
+              { "key": "X-Reader-Token", "value": "{{reader_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": \"UID-DESCONOCIDO-999\"\n}"
+            },
+            "url": "{{base_host}}/api/accesos/uid/"
+          }
+        },
+        {
+          "name": "05 Móvil Permitido - diego_prop acceso 1 (201 permitido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 1\n}"
+            },
+            "url": "{{base_host}}/api/accesos/movil/"
+          }
+        },
+        {
+          "name": "06 Móvil Denegado - diego_prop acceso 5 (201 denegado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 5\n}"
+            },
+            "url": "{{base_host}}/api/accesos/movil/"
+          }
+        },
+        {
+          "name": "07 QR Crear invitación (diego_prop -> 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_invitado\": \"Camila Soto\",\n  \"acceso\": 1\n}"
+            },
+            "url": "{{base_host}}/api/invitaciones/"
+          }
+        },
+        {
+          "name": "08 QR Descargar imagen PNG (solicitante/admin -> 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_host}}/api/invitaciones/{{invitacion_id}}/qr/"
+          }
+        },
+        {
+          "name": "09 QR Pre-consulta pública sin consumir (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_host}}/api/accesos/invitacion/?codigo_qr={{codigo_qr}}"
+          }
+        },
+        {
+          "name": "10 QR Canje público puerta incorrecta (201 denegado, no consume)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo_qr}}\",\n  \"acceso\": 5\n}"
+            },
+            "url": "{{base_host}}/api/accesos/invitacion/"
+          }
+        },
+        {
+          "name": "11 QR Permitido - Primer canje público sin JWT (201 permitido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo_qr}}\",\n  \"acceso\": 1\n}"
+            },
+            "url": "{{base_host}}/api/accesos/invitacion/"
+          }
+        },
+        {
+          "name": "12 QR Denegado - Segundo canje mismo código (201 denegado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo_qr\": \"{{codigo_qr}}\",\n  \"acceso\": 1\n}"
+            },
+            "url": "{{base_host}}/api/accesos/invitacion/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Duración Configurable, Revocación y Permisos",
+      "item": [
+        {
+          "name": "PATCH Cambiar duración predeterminada terreno (camila_admin -> 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_invitacion_minutos\": 45\n}"
+            },
+            "url": "{{base_host}}/api/terrenos/1/duracion-invitacion/"
+          }
+        },
+        {
+          "name": "PATCH Ajustar duración de invitación vigente (camila_admin -> 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_minutos\": 60\n}"
+            },
+            "url": "{{base_host}}/api/invitaciones/{{invitacion_id}}/duracion/"
+          }
+        },
+        {
+          "name": "POST Revocar invitación vigente (solicitante o admin -> 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_host}}/api/invitaciones/{{invitacion_id}}/revocar/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Paginación, Ordenamiento y Filtros",
+      "item": [
+        {
+          "name": "GET Historial página 1 (orden descendente por defecto)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_host}}/api/intentos-acceso/"
+          }
+        },
+        {
+          "name": "GET Historial página 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_host}}/api/intentos-acceso/?page=2"
+          }
+        },
+        {
+          "name": "GET Historial orden ascendente (?ordering=fecha)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_host}}/api/intentos-acceso/?ordering=fecha"
+          }
+        },
+        {
+          "name": "GET Historial filtrado por medio (?medio=qr)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_host}}/api/intentos-acceso/?medio=qr"
+          }
+        },
+        {
+          "name": "GET Credenciales RFID paginadas y ordenadas",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_host}}/api/credenciales/?ordering=-uid&page=1"
+          }
+        }
+      ]
+    }
+  ]
+}

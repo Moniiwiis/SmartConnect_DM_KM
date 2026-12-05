@@ -12,6 +12,7 @@ class Terrain(models.Model):
         on_delete=models.PROTECT,
         related_name="terrenos_administrados",
     )
+    duracion_invitacion_minutos = models.PositiveIntegerField(default=30)
     activo = models.BooleanField(default=True)
     creado_en = models.DateTimeField(auto_now_add=True)
 
@@ -109,3 +110,35 @@ class DwellingMembership(models.Model):
 
     def __str__(self) -> str:
         return f"{self.persona.nombre_completo} -> {self.vivienda} ({self.rol})"
+
+
+class TerrainWorker(models.Model):
+    """Vínculo laboral entre una persona y un terreno sin necesidad de vivienda asociada."""
+
+    persona = models.ForeignKey(
+        "people.Person",
+        on_delete=models.CASCADE,
+        related_name="trabajos_terreno",
+    )
+    terreno = models.ForeignKey(
+        Terrain,
+        on_delete=models.CASCADE,
+        related_name="trabajadores",
+    )
+    cargo = models.CharField(max_length=80)
+    fecha_inicio = models.DateField()
+    fecha_fin = models.DateField(null=True, blank=True)
+    activo = models.BooleanField(default=True)
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["persona", "terreno"],
+                name="unique_trabajador_por_terreno",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.persona.nombre_completo} - {self.cargo} ({self.terreno.codigo})"

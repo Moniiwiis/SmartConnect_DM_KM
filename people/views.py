@@ -10,10 +10,12 @@ from .serializers import PersonSerializer
 
 
 class PersonViewSet(ModelViewSet):
-    """Expone el CRUD protegido de Personas con filtrado por alcance."""
+    """Expone el CRUD protegido de Personas con filtrado por alcance, paginación y ordenamiento."""
 
     serializer_class = PersonSerializer
     permission_classes = [IsAuthenticated, PersonPermission]
+    ordering_fields = ("id", "rut", "nombre_completo", "creado_en")
+    ordering = ("id",)
 
     def get_queryset(self):
         queryset = (

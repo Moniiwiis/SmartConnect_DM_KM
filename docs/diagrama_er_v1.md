@@ -1,10 +1,8 @@
-# Diagrama Entidad–Relación v1 · SmartConnect (Actualizado Entrega 2 / Clase 3)
+# Diagrama Entidad–Relación y Modelo Físico · SmartConnect (Cierre)
 
-Este diagrama representa el modelo de datos completo previsto para **SmartConnect** (Control de acceso a terrenos y viviendas).
-- **Entrega 1 (Clase 2):** módulos `people` (`people_person`) y `properties` (`properties_terrain`, `properties_dwelling`, `properties_dwellingmembership`).
-- **Entrega 2 (Clase 3):** vinculación de identidad `AUTH_USER` ↔ `PERSON` (`people_person.user_id`) y módulo `access` (`access_accesspoint`), completando los **4 CRUD maestros** (`Personas`, `Terrenos`, `Viviendas`, `Puntos de acceso`) más la operación de negocio protegida por **JWT y permisos**.
+Este documento presenta el **Diagrama Entidad–Relación** y el **Modelo Físico** completos e íntegramente implementados en Django (`people`, `properties` y `access`).
 
-## Diagrama ER (Mermaid)
+## 1. Diagrama ER (Mermaid)
 
 ```mermaid
 erDiagram
@@ -34,6 +32,7 @@ erDiagram
         varchar nombre
         varchar direccion
         bigint administrador_id FK
+        int duracion_invitacion_minutos "default 30"
         boolean activo
         datetime creado_en
     }
@@ -67,15 +66,7 @@ erDiagram
         date fecha_inicio
         date fecha_fin "nullable"
         boolean activo
-    }
-
-    CREDENTIAL {
-        bigint id PK
-        bigint persona_id FK
-        varchar uid UK
-        varchar tipo "tarjeta_rfid | llavero_rfid"
-        varchar estado "activa | inactiva | extraviada | revocada"
-        datetime emitida_en
+        datetime creado_en
     }
 
     ACCESS_POINT {
@@ -90,6 +81,25 @@ erDiagram
         datetime creado_en
     }
 
+    ACCESS_READER {
+        bigint id PK
+        bigint punto_acceso_id FK "UK"
+        varchar codigo UK
+        varchar nombre
+        varchar clave_hash
+        boolean activo
+        datetime creado_en
+    }
+
+    CREDENTIAL {
+        bigint id PK
+        bigint persona_id FK
+        varchar uid UK
+        varchar tipo "tarjeta_rfid | llavero_rfid"
+        varchar estado "activa | bloqueada | inactiva | revocada"
+        datetime emitida_en
+    }
+
     ACCESS_AUTHORIZATION {
         bigint id PK
         bigint persona_id FK
@@ -99,21 +109,48 @@ erDiagram
         datetime vigente_desde
         datetime vigente_hasta "nullable"
         boolean activo
+        datetime creado_en
+    }
+
+    INVITATION {
+        bigint id PK
+        bigint solicitante_id FK
+        bigint punto_acceso_id FK
+        varchar nombre_invitado
+        varchar codigo_qr UK
+        int duracion_minutos
+        datetime emitida_en
+        datetime vence_en
+        varchar estado "vigente | utilizada | revocada | vencida"
+        datetime utilizada_en "nullable"
+        datetime revocada_en "nullable"
+    }
+
+    INVITATION_DURATION_AUDIT {
+        bigint id PK
+        varchar tipo "terreno_predeterminado | invitacion_vigente"
+        bigint terreno_id FK
+        bigint invitacion_id FK "nullable"
+        bigint modificado_por_id FK "nullable"
+        varchar modificado_por_username
+        int valor_anterior
+        int valor_nuevo
+        datetime modificado_en
     }
 
     ACCESS_ATTEMPT {
         bigint id PK
         bigint punto_acceso_id FK
-        bigint persona_id FK "nullable (si credencial desconocida)"
-        bigint credencial_id FK "nullable (si app o desconocida)"
-        varchar medio "rfid | app"
-        varchar identificador_recibido
-        boolean proximidad_validada "nullable"
+        bigint persona_id FK "nullable"
+        bigint credencial_id FK "nullable"
+        bigint invitacion_id FK "nullable"
+        bigint solicitante_id FK "nullable"
+        varchar invitado_nombre
+        varchar medio "uid | movil | qr"
         varchar resultado "permitido | denegado"
-        varchar motivo_rechazo
-        boolean dispositivo_confirmo_apertura
-        datetime confirmado_en "nullable"
-        datetime registrado_en
+        varchar motivo
+        boolean apertura_simulada
+        datetime fecha
     }
 
     AUTH_USER |o--o| PERSON : "autentica (0..1:0..1)"
@@ -126,30 +163,40 @@ erDiagram
     PERSON ||--o{ TERRAIN_WORKER : "trabaja (1:N)"
     TERRAIN ||--o{ TERRAIN_WORKER : "emplea (1:N)"
 
-    PERSON ||--o{ CREDENTIAL : "posee (1:N)"
-
     TERRAIN ||--|{ ACCESS_POINT : "dispone (1:N)"
     DWELLING o|--o{ ACCESS_POINT : "exclusivo_de (0..1:N)"
+    ACCESS_POINT ||--o| ACCESS_READER : "autentica_lector (1:0..1)"
 
+    PERSON ||--o{ CREDENTIAL : "posee (1:N)"
     PERSON ||--o{ ACCESS_AUTHORIZATION : "tiene_regla (1:N)"
     ACCESS_POINT ||--o{ ACCESS_AUTHORIZATION : "regula (1:N)"
+
+    PERSON ||--o{ INVITATION : "solicita (1:N)"
+    ACCESS_POINT ||--o{ INVITATION : "habilita (1:N)"
+    TERRAIN ||--o{ INVITATION_DURATION_AUDIT : "audita (1:N)"
+    INVITATION o|--o{ INVITATION_DURATION_AUDIT : "registra_ajuste (0..1:N)"
 
     ACCESS_POINT ||--o{ ACCESS_ATTEMPT : "registra (1:N)"
     PERSON o|--o{ ACCESS_ATTEMPT : "ejecuta (0..1:N)"
     CREDENTIAL o|--o{ ACCESS_ATTEMPT : "utilizada_en (0..1:N)"
+    INVITATION o|--o{ ACCESS_ATTEMPT : "canjeada_en (0..1:N)"
+    PERSON o|--o{ ACCESS_ATTEMPT : "autor_invitacion (0..1:N)"
 ```
 
-## Cardinalidades y estado de implementación
+## 2. Modelo físico y restricciones en base de datos
 
-| Relación | Cardinalidad | Opcionalidad | Resolución en modelo físico (tabla Django) | Estado |
-| --- | --- | --- | --- | --- |
-| `AUTH_USER` – `PERSON` | `1:1` (opcional) | Una cuenta de login se vincula a 1 persona del dominio; una persona puede existir sin cuenta de acceso. | `OneToOneField` `user_id` nullable en `PERSON` (`people_person`). | Implementada (Entrega 2) |
-| `PERSON` – `TERRAIN` (administración) | `1:N` | Un terreno tiene 1 administrador; una persona puede administrar 0 o N terrenos. | FK `administrador_id` en `TERRAIN` (`properties_terrain`, `on_delete=PROTECT`). | Implementada (Entrega 1) |
-| `TERRAIN` – `DWELLING` | `1:N` | Toda vivienda pertenece a 1 terreno; un terreno contiene 1 o N viviendas. | FK `terreno_id` en `DWELLING` (`properties_dwelling`) + restricción única `(terreno_id, codigo_unidad)`. | Implementada (Entrega 1) |
-| `PERSON` – `DWELLING` | `N:M` | Una persona puede vincularse con 0 o N viviendas (en distintos terrenos y roles); una vivienda puede tener varias personas. | Tabla intermedia `DWELLING_MEMBERSHIP` (`properties_dwellingmembership`) con `rol`, `incorporado_por_id` y única `(persona_id, vivienda_id)`. | Implementada (Entrega 1 y reglas JWT en Entrega 2) |
-| `TERRAIN` – `ACCESS_POINT` | `1:N` | Todo punto de acceso pertenece a 1 terreno. | FK `terreno_id` en `ACCESS_POINT` (`access_accesspoint`). | Implementada (Entrega 2) |
-| `DWELLING` – `ACCESS_POINT` | `0..1:N` | Un punto de acceso pertenece a 1 vivienda (`es_compartido=false`) o a ninguna (`NULL`, `es_compartido=true`). | FK `vivienda_id` nullable en `ACCESS_POINT` (`access_accesspoint`) + validaciones de coherencia. | Implementada (Entrega 2) |
-| `PERSON` – `TERRAIN` (trabajadores) | `N:M` | Un trabajador puede desempeñarse en 1 o N terrenos sin tener vivienda asociada. | Tabla intermedia `TERRAIN_WORKER` (`cargo`, vigencia, `activo`). | Prevista en ER |
-| `PERSON` – `CREDENTIAL` | `1:N` | Una persona puede poseer 0 o N credenciales RFID; cada credencial pertenece a 1 único titular. | FK `persona_id` en `CREDENTIAL` con `uid` único. | Prevista en ER |
-| `PERSON` – `ACCESS_POINT` (autorización) | `N:M` | Cada persona puede tener permisos específicos por acceso (permitido o denegado). | Tabla intermedia `ACCESS_AUTHORIZATION` (`origen`, `permitido`, vigencia). | Prevista en ER |
-| `ACCESS_POINT` – `ACCESS_ATTEMPT` | `1:N` | Todo intento ocurre en 1 punto de acceso; `persona_id` y `credencial_id` son opcionales para conservar intentos con RFID desconocido o vía App. | FKs `punto_acceso_id` obligatoria, `persona_id` y `credencial_id` nullable + `identificador_recibido`. | Prevista en ER |
+| Tabla física (SQLite) | Modelo Django | Claves primarias, foráneas y restricciones únicas |
+| --- | --- | --- |
+| `auth_user` | `django.contrib.auth.User` | `id` PK, `username` UNIQUE. |
+| `people_person` | `people.Person` | `id` PK, `user_id` FK UNIQUE nullable (`SET_NULL`), `rut` UNIQUE, `correo` UNIQUE. |
+| `properties_terrain` | `properties.Terrain` | `id` PK, `codigo` UNIQUE, `administrador_id` FK (`PROTECT`), `duracion_invitacion_minutos` (`default=30`). |
+| `properties_dwelling` | `properties.Dwelling` | `id` PK, `terreno_id` FK (`CASCADE`), UNIQUE `(terreno_id, codigo_unidad)`. |
+| `properties_dwellingmembership` | `properties.DwellingMembership` | `id` PK, `persona_id` FK, `vivienda_id` FK, `incorporado_por_id` FK nullable, UNIQUE `(persona_id, vivienda_id)`. |
+| `properties_terrainworker` | `properties.TerrainWorker` | `id` PK, `persona_id` FK, `terreno_id` FK, UNIQUE `(persona_id, terreno_id)`. |
+| `access_accesspoint` | `access.AccessPoint` | `id` PK, `terreno_id` FK, `vivienda_id` FK nullable, `codigo` UNIQUE. |
+| `access_accessreader` | `access.AccessReader` | `id` PK, `punto_acceso_id` FK UNIQUE, `codigo` UNIQUE, `clave_hash` (hash PBKDF2). |
+| `access_credential` | `access.Credential` | `id` PK, `persona_id` FK, `uid` UNIQUE. |
+| `access_accessauthorization` | `access.AccessAuthorization` | `id` PK, `persona_id` FK, `punto_acceso_id` FK, UNIQUE `(persona_id, punto_acceso_id)`. |
+| `access_invitation` | `access.Invitation` | `id` PK, `solicitante_id` FK, `punto_acceso_id` FK, `codigo_qr` UNIQUE. |
+| `access_invitationdurationaudit` | `access.InvitationDurationAudit` | `id` PK, `terreno_id` FK, `invitacion_id` FK nullable, `modificado_por_id` FK nullable. |
+| `access_accessattempt` | `access.AccessAttempt` | `id` PK, `punto_acceso_id` FK (`PROTECT`), `persona_id` FK nullable (`PROTECT`), `credencial_id` FK nullable, `invitacion_id` FK nullable, `solicitante_id` FK nullable. |

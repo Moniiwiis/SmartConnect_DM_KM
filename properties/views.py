@@ -1,29 +1,36 @@
 from django.db.models import ProtectedError, Q
 from rest_framework import status
+from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
+from access.models import InvitationDurationAudit
 from people.permissions import get_persona
-from .models import Dwelling, DwellingMembership, Terrain
+from .models import Dwelling, DwellingMembership, Terrain, TerrainWorker
 from .permissions import (
     DwellingMembershipPermission,
     DwellingPermission,
     TerrainPermission,
+    TerrainWorkerPermission,
 )
 from .serializers import (
     DwellingMembershipSerializer,
     DwellingSerializer,
+    TerrainDurationUpdateSerializer,
     TerrainSerializer,
+    TerrainWorkerSerializer,
 )
 
 
 class TerrainViewSet(ModelViewSet):
-    """Expone el CRUD protegido para los terrenos o conjuntos residenciales."""
+    """Expone el CRUD protegido para terrenos y el ajuste de duración predeterminada de invitaciones."""
 
     serializer_class = TerrainSerializer
     permission_classes = [IsAuthenticated, TerrainPermission]
+    ordering_fields = ("id", "codigo", "nombre", "creado_en")
+    ordering = ("id",)
 
     def get_queryset(self):
         queryset = Terrain.objects.select_related("administrador").order_by("id")
@@ -39,6 +46,50 @@ class TerrainViewSet(ModelViewSet):
                 )
             ).distinct()
         return queryset
+
+    def perform_update(self, serializer):
+        valor_anterior = serializer.instance.duracion_invitacion_minutos
+        terreno = serializer.save()
+        if terreno.duracion_invitacion_minutos != valor_anterior:
+            InvitationDurationAudit.objects.create(
+                tipo=InvitationDurationAudit.TIPO_TERRENO,
+                terreno=terreno,
+                modificado_por=get_persona(self.request.user),
+                modificado_por_username=self.request.user.username,
+                valor_anterior=valor_anterior,
+                valor_nuevo=terreno.duracion_invitacion_minutos,
+            )
+
+    @action(detail=True, methods=["patch"], url_path="duracion-invitacion")
+    def duracion_invitacion(self, request, pk=None):
+        """Permite al administrador del terreno ajustar la duración predeterminada de nuevas invitaciones."""
+        terreno = self.get_object()
+        serializer = TerrainDurationUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        valor_anterior = terreno.duracion_invitacion_minutos
+        valor_nuevo = serializer.validated_data["duracion_invitacion_minutos"]
+        terreno.duracion_invitacion_minutos = valor_nuevo
+        terreno.save(update_fields=["duracion_invitacion_minutos"])
+
+        auditoria = InvitationDurationAudit.objects.create(
+            tipo=InvitationDurationAudit.TIPO_TERRENO,
+            terreno=terreno,
+            modificado_por=get_persona(request.user),
+            modificado_por_username=request.user.username,
+            valor_anterior=valor_anterior,
+            valor_nuevo=valor_nuevo,
+        )
+        return Response(
+            {
+                "terreno": terreno.id,
+                "codigo": terreno.codigo,
+                "duracion_anterior": valor_anterior,
+                "duracion_invitacion_minutos": valor_nuevo,
+                "auditoria_id": auditoria.id,
+            },
+            status=status.HTTP_200_OK,
+        )
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -58,10 +109,12 @@ class TerrainViewSet(ModelViewSet):
 
 
 class DwellingViewSet(ModelViewSet):
-    """Expone el CRUD protegido para las viviendas con filtrado por terreno y alcance."""
+    """Expone el CRUD protegido para las viviendas con filtrado por terreno, alcance y ordenamiento."""
 
     serializer_class = DwellingSerializer
     permission_classes = [IsAuthenticated, DwellingPermission]
+    ordering_fields = ("id", "codigo_unidad", "tipo", "creado_en")
+    ordering = ("id",)
 
     def get_queryset(self):
         queryset = (
@@ -105,6 +158,8 @@ class DwellingMembershipViewSet(ModelViewSet):
 
     serializer_class = DwellingMembershipSerializer
     permission_classes = [IsAuthenticated, DwellingMembershipPermission]
+    ordering_fields = ("id", "rol", "fecha_inicio", "creado_en")
+    ordering = ("id",)
 
     def get_queryset(self):
         queryset = DwellingMembership.objects.select_related(
@@ -165,3 +220,37 @@ class DwellingMembershipViewSet(ModelViewSet):
             )
 
         serializer.save(incorporado_por=persona)
+
+
+class TerrainWorkerViewSet(ModelViewSet):
+    """Expone el CRUD de trabajadores vinculados a terrenos sin vivienda asociada."""
+
+    serializer_class = TerrainWorkerSerializer
+    permission_classes = [IsAuthenticated, TerrainWorkerPermission]
+    ordering_fields = ("id", "cargo", "fecha_inicio", "creado_en")
+    ordering = ("id",)
+
+    def get_queryset(self):
+        queryset = TerrainWorker.objects.select_related("persona", "terreno").order_by("id")
+        terreno_id = self.request.query_params.get("terreno")
+        if terreno_id:
+            queryset = queryset.filter(terreno_id=terreno_id)
+
+        if self.action == "list" and not self.request.user.is_staff:
+            persona = get_persona(self.request.user)
+            if persona is None:
+                return queryset.none()
+            return queryset.filter(
+                Q(persona=persona) | Q(terreno__administrador=persona)
+            ).distinct()
+        return queryset
+
+    def perform_create(self, serializer):
+        if not self.request.user.is_staff:
+            persona = get_persona(self.request.user)
+            terreno = serializer.validated_data["terreno"]
+            if persona is None or terreno.administrador_id != persona.id:
+                raise PermissionDenied(
+                    "Solo el administrador del terreno puede registrar trabajadores."
+                )
+        serializer.save()

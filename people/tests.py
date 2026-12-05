@@ -55,8 +55,8 @@ class PersonJwtAndCrudTests(APITestCase):
         tokens = self._autenticar("persona_1")
         resp_ok = self.client.get("/api/personas/")
         self.assertEqual(resp_ok.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(resp_ok.data), 1)
-        self.assertEqual(resp_ok.data[0]["rut"], "18.234.567-8")
+        self.assertEqual(len(resp_ok.data["results"]), 1)
+        self.assertEqual(resp_ok.data["results"][0]["rut"], "18.234.567-8")
 
         resp_refresh = self.client.post(
             "/api/token/refresh/",

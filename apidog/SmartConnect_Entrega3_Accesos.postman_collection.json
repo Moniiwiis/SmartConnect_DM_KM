@@ -1,0 +1,409 @@
+{
+  "info": {
+    "name": "SmartConnect - Entrega 3 Control de Accesos e Historial (Clase 4)",
+    "description": "Colección para probar las 5 pruebas obligatorias de control de acceso, historial con filtros/paginación/permisos y JWT (sin tokens ni credenciales reales guardadas).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "demo_password", "value": "" },
+    { "key": "intento_id_ajeno", "value": "4" }
+  ],
+  "item": [
+    {
+      "name": "00 - Logins de prueba (extraer access_token)",
+      "item": [
+        {
+          "name": "GET Sin token (401 esperado)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Login diego_prop (residente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"diego_prop\",\n  \"password\": \"{{demo_password}}\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/token/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "token", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Login trabajador_demo (sin vivienda)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"trabajador_demo\",\n  \"password\": \"{{demo_password}}\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/token/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "token", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Login usuario_sin_permiso",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"usuario_sin_permiso\",\n  \"password\": \"{{demo_password}}\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/token/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "token", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Login camila_admin (administradora terrenos)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"camila_admin\",\n  \"password\": \"{{demo_password}}\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/token/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "token", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Renovar token (refresh)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/token/refresh/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "token", "refresh", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Pruebas de Intentos de Acceso (POST)",
+      "item": [
+        {
+          "name": "POST Residente autorizado (diego_prop -> acceso 1 -> 201 permitido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 1\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Residente sin permiso (diego_prop -> acceso 5 -> 201 denegado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 5\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Trabajador sin vivienda (trabajador_demo -> acceso 1 -> 201 permitido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 1\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Sin campo acceso (400 esperado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Acceso inexistente (404 esperado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceso\": 99999\n}"
+            },
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Historial: Permisos, Filtros y Paginación (GET)",
+      "item": [
+        {
+          "name": "GET Historial página 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Historial página 2 (camila_admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/?page=2",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""],
+              "query": [{ "key": "page", "value": "2" }]
+            }
+          }
+        },
+        {
+          "name": "GET Filtrar por resultado=denegado",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/?resultado=denegado",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""],
+              "query": [{ "key": "resultado", "value": "denegado" }]
+            }
+          }
+        },
+        {
+          "name": "GET Filtros combinados (persona, acceso, resultado, rango fechas)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/?persona=2&acceso=1&resultado=permitido&fecha_desde=2026-11-01&fecha_hasta=2026-12-31",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", ""],
+              "query": [
+                { "key": "persona", "value": "2" },
+                { "key": "acceso", "value": "1" },
+                { "key": "resultado", "value": "permitido" },
+                { "key": "fecha_desde", "value": "2026-11-01" },
+                { "key": "fecha_hasta", "value": "2026-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Detalle intento ajeno (usuario común -> 403 esperado)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/{{intento_id_ajeno}}/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", "{{intento_id_ajeno}}", ""]
+            }
+          }
+        },
+        {
+          "name": "DELETE Intentar borrar historial (usuario común -> 403 esperado)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/intentos-acceso/1/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "intentos-acceso", "1", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Trabajadores y Autorizaciones (Apoyo)",
+      "item": [
+        {
+          "name": "GET Listar trabajadores de terreno",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/trabajadores/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "trabajadores", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Listar autorizaciones de acceso",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:8000/api/autorizaciones/",
+              "protocol": "http",
+              "host": ["127", "0", "0", "1"],
+              "port": "8000",
+              "path": ["api", "autorizaciones", ""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

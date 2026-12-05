@@ -4,7 +4,7 @@ API RESTful desarrollada con **Django**, **Django REST Framework** y **SimpleJWT
 
 ## URL base en AWS (Despliegue)
 - **IP pública EC2:** `52.203.145.84`
-- **URL HTTPS pública:** `[Completar tras configurar TLS, ej. https://52-203-145-84.sslip.io o dominio DuckDNS]`
+- **URL HTTPS pública:** `https://52-203-145-84.sslip.io/`
 - **Información pública del proyecto:** `GET /api/info/`
 
 ## Documentación e informes

@@ -34,7 +34,7 @@ DJANGO_SECRET_KEY=<generar-clave-larga-aleatoria>
 DJANGO_DEBUG=False
 DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost,52.203.145.84,52-203-145-84.sslip.io
 DJANGO_CSRF_TRUSTED_ORIGINS=https://52-203-145-84.sslip.io
-SMARTCONNECT_AUTHORS=Nombre Apellido 1,Nombre Apellido 2
+SMARTCONNECT_AUTHORS=Dayna Muñoz,Krishna Marambio
 SMARTCONNECT_READER_SECRET=<clave-lector-produccion>
 SMARTCONNECT_DEMO_PASSWORD=<clave-demo-segura>
 ```
@@ -62,7 +62,7 @@ Group=www-data
 WorkingDirectory=/home/ubuntu/SmartConnect_DM_KM
 ExecStart=/home/ubuntu/SmartConnect_DM_KM/.venv/bin/gunicorn \
           --workers 3 \
-          --bind unix:/run/smartconnect.sock \
+          --bind 127.0.0.1:8000 \
           config.wsgi:application
 
 [Install]
@@ -90,7 +90,7 @@ server {
 
     location / {
         include proxy_params;
-        proxy_pass http://unix:/run/smartconnect.sock;
+        proxy_pass http://127.0.0.1:8000;
     }
 }
 ```

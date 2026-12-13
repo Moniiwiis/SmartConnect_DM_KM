@@ -9,7 +9,6 @@ API RESTful desarrollada con **Django**, **Django REST Framework** y **SimpleJWT
 
 ## Documentación e informes
 
-- [Informe Técnico completo (Evaluación Sumativa IV)](docs/informe_tecnico_smartconnect.md)
 - [Guía de despliegue en AWS (EC2 + Gunicorn + Nginx + HTTPS)](docs/guia_despliegue_aws.md)
 - [Diagrama Entidad–Relación y Modelo Físico](docs/diagrama_er_v1.md)
 - [Supuestos, permisos y reglas de acceso](docs/supuestos_y_diseno.md)
